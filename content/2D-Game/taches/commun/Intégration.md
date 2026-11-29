@@ -8,5 +8,5 @@ equipe: ["[[Pierre]]", "[[Chris]]"]
 
 Retour : [[2D-Game/taches/commun/index|Tâches communes]] · [[2D-Game/ideas/pierre/Bullet hell roguelike - UML|UML]]
 
-- [ ] Brancher le tout dans `PlayingScreen` et jouer une run complète
-- [ ] Vérifier que le code reste fidèle à l'UML (mettre les diagrammes à jour si besoin)
+- [x] Brancher le tout dans `PlayingScreen` et jouer une run complète
+- [x] Vérifier que le code reste fidèle à l'UML (mettre les diagrammes à jour si besoin)

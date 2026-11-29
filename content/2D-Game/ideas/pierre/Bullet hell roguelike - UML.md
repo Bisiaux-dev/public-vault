@@ -685,3 +685,41 @@ Les 11 diagrammes sont exportés en SVG et en PNG (fond blanc) dans `assets/uml/
 | 10  | Séquence : boss vaincu         | [[2D-Game/ideas/pierre/assets/uml/10-sequence-fin-niveau.png\|PNG]] · [[2D-Game/ideas/pierre/assets/uml/10-sequence-fin-niveau.svg\|SVG]] |
 | 12  | États : écrans                 | [[2D-Game/ideas/pierre/assets/uml/12-etats-ecrans.png\|PNG]] · [[2D-Game/ideas/pierre/assets/uml/12-etats-ecrans.svg\|SVG]] |
 | 13  | États : phases d'un boss       | [[2D-Game/ideas/pierre/assets/uml/13-etats-boss.png\|PNG]] · [[2D-Game/ideas/pierre/assets/uml/13-etats-boss.svg\|SVG]] |
+
+## 9. Écarts entre l'UML et le code (POC du 2026-11-29)
+
+Le code du POC suit les diagrammes ci-dessus. Pour qu'il tourne, quelques éléments ont été ajoutés. Les diagrammes n'ont pas été redessinés : cette section liste tout ce qui n'y figure pas.
+
+**Classes en plus**
+
+| Classe | Paquet | Pourquoi |
+| --- | --- | --- |
+| `PatternBase` (abstraite, privée au paquet) | `entity` | Code commun de `RadialBurst`, `Spiral` et `AimedShot` : cadence (`interval`), vitesse, dégâts, camp, sprite et décalage du canon par rapport au tireur. |
+| `EnemyType` (enum, `BOSS`) | `entity` | Type du champ `Enemy.type`, absent des diagrammes. |
+
+**Méthodes et champs en plus**
+
+| Classe | Ajout | Pourquoi |
+| --- | --- | --- |
+| `Entity` | `WORLD_WIDTH`, `WORLD_HEIGHT`, `getPosition()`, `getSpriteId()` | Taille de l'arène (540 × 720) ; le `Renderer` lit la position et le sprite. |
+| `Bullet` | `getDamage()`, `getFaction()` | Lus par `CollisionSystem`. |
+| `BulletPool` | `getActive()` | Collisions et dessin des balles. |
+| `Hitbox` | constructeur `Hitbox(Rectangle...)` | Créer une hitbox à partir de ses rectangles. |
+| `Enemy` | `attach(BulletPool, Vector2 cible)`, `hpRatio()`, getters | Le boss est créé par `BossFactory` sans connaître le combat : `Level` lui donne ensuite le pool et la position du joueur. |
+| `Boss` | `isInvulnerable()`, `getPhase()` | Invulnérable pendant `TransitionPhase` et `DyingPhase`. |
+| `PatternPhase`, `TransitionPhase` | paramètre `following` (phase suivante) | `next()` doit connaître la phase qui suit. |
+| `ShotModifiers` | constante `NONE` (×1, ×1) | Aucun changement. |
+| `PlayerShip` | `attach(InputHandler, BulletPool)`, `refresh()`, `isShooting()`, `isInvulnerable()`, `isDashing()`, `cellCenter()`, `setDashCooldownFactor()`, getters | Brancher le vaisseau sur les touches et le pool du combat ; PV remis au maximum à chaque boss ; passif de `DashBase`. |
+| `ShipAssembly` | `CELL`, `cellCenter()`, `gridColumns()`, `gridRows()`, `getParts()`, `partAt()`, `getBase()` | Géométrie de la grille (hitbox, dessin, éditeur). |
+| `ShipPart` | `getType()`, `getCell()`, `getFusionLevel()` | Dessin et éditeur. |
+| `ShieldGenerator` | `update()` (recharge 3 points/s), `getCharge()` | Le bouclier se recharge ; la charge est affichée dans le HUD. |
+| `Run` | getters (`getScore()`, `getShip()`, `getRewards()`, `getLevel()`…), `isOver()` | Lus par les écrans. |
+| `Level` | constructeur `Level(Boss, PlayerShip)`, `isLost()`, getters | Défaite quand les PV du joueur tombent à 0. |
+| `BulletHellGame` | `getInput()`, `getRenderer()`, `getRun()`, `setRun()` | Les écrans y accèdent. |
+| `Renderer` | `begin()`, `end()`, `drawLevel()`, `drawGrid()`, `drawPart()`, `text()`… | Une table de planches de sprites remplace le `TextureAtlas`. |
+
+**Choix de réglage**
+
+- Gardien : 560 PV au premier passage, puis +25 % par boss. Balles : +8 % de vitesse et +15 % de dégâts par boss.
+- Cockpit et canon : 10 dégâts, 6 tirs/s. Canon x3 : 3 balles de 6 dégâts, 4 tirs/s.
+- Le joueur est invulnérable pendant un dash (0,2 s) et 0,8 s après un coup.
